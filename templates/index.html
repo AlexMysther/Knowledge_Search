@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🧠 Talent System</h1>
+            <span class="subtitle">Valorizzazione del Capitale Umano</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="active">Dashboard</a>
+            <a href="/search">Ricerca</a>
+            <a href="/documents">Documenti</a>
+        </div>
+        <div class="nav-status">
+            <span id="ollama-status" class="status-badge offline">AI: Offline</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Statistics Cards -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-employees">0</span>
+                    <span class="stat-label">Dipendenti</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-skills">0</span>
+                    <span class="stat-label">Competenze</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-documents">0</span>
+                    <span class="stat-label">Documenti</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💡</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-solutions">0</span>
+                    <span class="stat-label">Soluzioni</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Left Column: Add Employee & Upload -->
+            <section class="panel">
+                <h2>➕ Nuovo Dipendente</h2>
+                <form id="employee-form" class="form">
+                    <div class="form-group">
+                        <label for="emp-name">Nome Completo *</label>
+                        <input type="text" id="emp-name" required placeholder="Mario Rossi">
+                    </div>
+                    <div class="form-group">
+                        <label for="emp-email">Email *</label>
+                        <input type="email" id="emp-email" required placeholder="mario.rossi@azienda.com">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emp-title">Ruolo</label>
+                            <input type="text" id="emp-title" placeholder="Senior Researcher">
+                        </div>
+                        <div class="form-group">
+                            <label for="emp-dept">Dipartimento</label>
+                            <input type="text" id="emp-dept" placeholder="R&D">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emp-location">Sede</label>
+                            <input type="text" id="emp-location" placeholder="Milano">
+                        </div>
+                        <div class="form-group">
+                            <label for="emp-country">Paese</label>
+                            <input type="text" id="emp-country" placeholder="Italia">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Crea Dipendente</button>
+                </form>
+
+                <hr>
+
+                <h2>📤 Carica Documento</h2>
+                <p class="hint">Carica CV, certificazioni o dispense. L'AI estrarrà automaticamente le competenze!</p>
+                <form id="upload-form" class="form">
+                    <div class="form-group">
+                        <label for="upload-employee">Dipendente</label>
+                        <select id="upload-employee" required>
+                            <option value="">-- Seleziona dipendente --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="upload-file">Documento (PDF, DOCX, PPTX, TXT)</label>
+                        <input type="file" id="upload-file" accept=".pdf,.docx,.pptx,.txt,.md" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-text">Carica e Analizza</span>
+                        <span class="btn-loading" style="display:none;">⏳ Elaborazione...</span>
+                    </button>
+                </form>
+                <div id="upload-result" class="result-box" style="display:none;"></div>
+            </section>
+
+            <!-- Right Column: Employee List & Quick Search -->
+            <section class="panel">
+                <h2>👥 Dipendenti</h2>
+                <div class="search-box">
+                    <input type="text" id="employee-filter" placeholder="Filtra per nome...">
+                </div>
+                <div id="employee-list" class="employee-list">
+                    <p class="empty-state">Nessun dipendente registrato</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Quick Search Section -->
+        <section class="panel full-width">
+            <h2>🔍 Ricerca Rapida Competenze</h2>
+            <p class="hint">Cerca competenze usando linguaggio naturale. Es: "chi sa fare analisi spettrometrica?" o "esperti di machine learning a Singapore"</p>
+            <div class="search-form">
+                <input type="text" id="quick-search" placeholder="Es: chi conosce Python e lavora a Milano?">
+                <button id="quick-search-btn" class="btn btn-primary">Cerca</button>
+            </div>
+            <div id="search-results" class="search-results" style="display:none;"></div>
+        </section>
+
+        <!-- Skills Overview -->
+        <section class="panel full-width">
+            <h2>🎯 Mappa Competenze</h2>
+            <div id="skills-map" class="skills-map">
+                <p class="empty-state">Nessuna competenza registrata</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Talent Management System - Valorizzazione del Capitale Umano e della Conoscenza Interna</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ricerca - Talent Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .search-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .search-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-light);
+            border-radius: var(--radius) var(--radius) 0 0;
+            transition: all 0.2s;
+        }
+
+        .search-tab:hover {
+            background: var(--background);
+        }
+
+        .search-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .search-panel {
+            display: none;
+        }
+
+        .search-panel.active {
+            display: block;
+        }
+
+        .advanced-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--background);
+            border-radius: var(--radius);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-count {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .result-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: box-shadow 0.2s;
+        }
+
+        .result-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .result-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .result-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .result-card-subtitle {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        .match-score {
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .match-score.medium {
+            background: var(--warning);
+        }
+
+        .match-score.low {
+            background: var(--secondary);
+        }
+
+        .result-card-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .skill-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--background);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .skill-pill .level {
+            font-size: 0.7rem;
+            color: var(--text-light);
+        }
+
+        .solution-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--primary);
+        }
+
+        .solution-problem {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .solution-text {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .ai-suggestion {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid var(--warning);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .ai-suggestion h4 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🧠 Talent System</h1>
+            <span class="subtitle">Valorizzazione del Capitale Umano</span>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/search" class="active">Ricerca</a>
+            <a href="/documents">Documenti</a>
+        </div>
+        <div class="nav-status">
+            <span id="ollama-status" class="status-badge offline">AI: Offline</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="panel full-width">
+            <h2>🔍 Ricerca Avanzata</h2>
+            
+            <!-- Search Tabs -->
+            <div class="search-tabs">
+                <button class="search-tab active" data-tab="employees">👥 Dipendenti</button>
+                <button class="search-tab" data-tab="skills">🎯 Competenze</button>
+                <button class="search-tab" data-tab="documents">📄 Documenti</button>
+                <button class="search-tab" data-tab="solutions">💡 Soluzioni</button>
+            </div>
+
+            <!-- Employees Search Panel -->
+            <div id="panel-employees" class="search-panel active">
+                <div class="search-form">
+                    <input type="text" id="search-employees-query" 
+                           placeholder="Es: chi ha esperienza in machine learning e lavora in Asia?">
+                    <button class="btn btn-primary" onclick="searchEmployees()">Cerca</button>
+                </div>
+                
+                <div class="advanced-filters">
+                    <div class="filter-group">
+                        <label for="filter-location">📍 Sede</label>
+                        <input type="text" id="filter-location" placeholder="Es: Milano, Singapore...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-department">🏢 Dipartimento</label>
+                        <input type="text" id="filter-department" placeholder="Es: R&D, AI Lab...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-limit">📊 Max risultati</label>
+                        <select id="filter-limit">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="results-employees"></div>
+            </div>
+
+            <!-- Skills Search Panel -->
+            <div id="panel-skills" class="search-panel">
+                <div class="search-form">
+                    <input type="text" id="search-skills-query" 
+                           placeholder="Es: analisi dati, programmazione, chimica...">
+                    <button class="btn btn-primary" onclick="searchSkills()">Cerca</button>
+                </div>
+                
+                <div class="advanced-filters">
+                    <div class="filter-group">
+                        <label for="filter-category">📂 Categoria</label>
+                        <select id="filter-category">
+                            <option value="">Tutte</option>
+                            <option value="technical">Technical</option>
+                            <option value="soft">Soft Skills</option>
+                            <option value="domain">Domain</option>
+                            <option value="language">Languages</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="results-skills"></div>
+            </div>
+
+            <!-- Documents Search Panel -->
+            <div id="panel-documents" class="search-panel">
+                <div class="search-form">
+                    <input type="text" id="search-docs-query" 
+                           placeholder="Es: protocollo validazione, analisi spettrometrica...">
+                    <button class="btn btn-primary" onclick="searchDocuments()">Cerca</button>
+                </div>
+
+                <div id="results-documents"></div>
+            </div>
+
+            <!-- Solutions Search Panel -->
+            <div id="panel-solutions" class="search-panel">
+                <p class="hint">Descrivi il tuo problema e il sistema cercherà soluzioni simili già adottate in azienda, 
+                   oltre a suggerire nuove soluzioni tramite AI.</p>
+                
+                <div class="search-form">
+                    <textarea id="search-problem" rows="3" style="flex:1; min-height: 80px;"
+                              placeholder="Es: Abbiamo bisogno di validare un nuovo metodo analitico per HPLC ma non abbiamo esperienza interna..."></textarea>
+                    <button class="btn btn-primary" onclick="searchSolutions()">Trova Soluzioni</button>
+                </div>
+
+                <div id="results-solutions"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Talent Management System - Valorizzazione del Capitale Umano e della Conoscenza Interna</p>
+    </footer>
+
+    <script>
+        // ============ TAB SWITCHING ============
+        document.querySelectorAll('.search-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active from all tabs and panels
+                document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.search-panel').forEach(p => p.classList.remove('active'));
+                
+                // Activate clicked tab and corresponding panel
+                tab.classList.add('active');
+                const panelId = `panel-${tab.dataset.tab}`;
+                document.getElementById(panelId).classList.add('active');
+            });
+        });
+
+        // ============ STATUS CHECK ============
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                const badge = document.getElementById('ollama-status');
+                if (data.ollama_available) {
+                    badge.textContent = 'AI: Online';
+                    badge.className = 'status-badge online';
+                } else {
+                    badge.textContent = 'AI: Offline';
+                    badge.className = 'status-badge offline';
+                }
+            } catch (e) {
+                console.error('Status check failed:', e);
+            }
+        }
+        checkStatus();
+        setInterval(checkStatus, 30000);
+
+        // ============ SEARCH EMPLOYEES ============
+        async function searchEmployees() {
+            const query = document.getElementById('search-employees-query').value;
+            const location = document.getElementById('filter-location').value;
+            const department = document.getElementById('filter-department').value;
+            const limit = document.getElementById('filter-limit').value;
+
+            if (!query.trim()) {
+                alert('Inserisci una query di ricerca');
+                return;
+            }
+
+            const container = document.getElementById('results-employees');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            let url = `/api/search/employees?q=${encodeURIComponent(query)}&limit=${limit}`;
+            if (location) url += `&location=${encodeURIComponent(location)}`;
+            if (department) url += `&department=${encodeURIComponent(department)}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                renderEmployeeResults(data, container);
+            } catch (e) {
+                container.innerHTML = '<p class="empty-state">Errore nella ricerca</p>';
+            }
+        }
+
+        function renderEmployeeResults(data, container) {
+            if (!data.results || data.results.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <h3>Nessun risultato</h3>
+                        <p>Prova a modificare i termini di ricerca o i filtri</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="results-header">
+                    <span class="results-count">${data.count} risultati trovati</span>
+                    <span class="hint">Query espansa: "${data.expanded_query}"</span>
+                </div>
+            `;
+
+            data.results.forEach(r => {
+                const similarity = (r.similarity * 100).toFixed(0);
+                const scoreClass = similarity >= 70 ? '' : similarity >= 40 ? 'medium' : 'low';
+                
+                html += `
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <div>
+                                <div class="result-card-title">${r.metadata?.name || r.id}</div>
+                                <div class="result-card-subtitle">
+                                    ${r.metadata?.job_title || ''} 
+                                    ${r.metadata?.location ? `📍 ${r.metadata.location}` : ''}
+                                    ${r.metadata?.department ? `| ${r.metadata.department}` : ''}
+                                </div>
+                            </div>
+                            <span class="match-score ${scoreClass}">${similarity}% match</span>
+                        </div>
+                        <div class="result-card-skills">
+                            ${(r.skills || []).map(s => `
+                                <span class="skill-pill">
+                                    ${s.skill?.name || 'N/A'}
+                                    <span class="level">(${s.proficiency || '?'})</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ============ SEARCH SKILLS ============
+        async function searchSkills() {
+            const query = document.getElementById('search-skills-query').value;
+            const category = document.getElementById('filter-category').value;
+
+            if (!query.trim()) {
+                alert('Inserisci una query di ricerca');
+                return;
+            }
+
+            const container = document.getElementById('results-skills');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            let url = `/api/search/skills?q=${encodeURIComponent(query)}`;
+            if (category) url += `&category=${encodeURIComponent(category)}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                renderSkillResults(data, container);
+            } catch (e) {
+                container.innerHTML = '<p class="empty-state">Errore nella ricerca</p>';
+            }
+        }
+
+        function renderSkillResults(data, container) {
+            if (!data.results || data.results.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🎯</div>
+                        <h3>Nessuna competenza trovata</h3>
+                        <p>Prova con termini diversi</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<div class="results-header">
+                <span class="results-count">${data.count} competenze trovate</span>
+            </div>`;
+
+            data.results.forEach(r => {
+                html += `
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <div>
+                                <div class="result-card-title">${r.metadata?.name || r.id}</div>
+                                <div class="result-card-subtitle">
+                                    Categoria: ${r.metadata?.category || 'N/A'} | 
+                                    ${r.employee_count || 0} dipendenti con questa competenza
+                                </div>
+                            </div>
+                        </div>
+                        ${r.employees && r.employees.length > 0 ? `
+                            <div class="result-card-skills">
+                                ${r.employees.slice(0, 5).map(e => `
+                                    <span class="skill-pill">👤 ${e.employee?.name || 'N/A'}</span>
+                                `).join('')}
+                                ${r.employees.length > 5 ? `<span class="skill-pill">+${r.employees.length - 5} altri</span>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ============ SEARCH DOCUMENTS ============
+        async function searchDocuments() {
+            const query = document.getElementById('search-docs-query').value;
+
+            if (!query.trim()) {
+                alert('Inserisci una query di ricerca');
+                return;
+            }
+
+            const container = document.getElementById('results-documents');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const response = await fetch(`/api/search/documents?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                renderDocumentResults(data, container);
+            } catch (e) {
+                container.innerHTML = '<p class="empty-state">Errore nella ricerca</p>';
+            }
+        }
+
+        function renderDocumentResults(data, container) {
+            if (!data.results || data.results.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">📄</div>
+                        <h3>Nessun documento trovato</h3>
+                        <p>Prova con termini diversi</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<div class="results-header">
+                <span class="results-count">${data.count} risultati nei documenti</span>
+            </div>`;
+
+            data.results.forEach(r => {
+                html += `
+                    <div class="result-card">
+                        <div class="result-card-header">
+                            <div>
+                                <div class="result-card-title">📄 ${r.metadata?.filename || 'Documento'}</div>
+                                <div class="result-card-subtitle">
+                                    Dipendente: ${r.metadata?.employee_id || 'N/A'} |
+                                    Chunk ${r.metadata?.chunk_index || 0}/${r.metadata?.total_chunks || 0}
+                                </div>
+                            </div>
+                            <span class="match-score">${((r.similarity || 0) * 100).toFixed(0)}%</span>
+                        </div>
+                        <p class="solution-text">${(r.content || '').substring(0, 300)}...</p>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ============ SEARCH SOLUTIONS ============
+        async function searchSolutions() {
+            const problem = document.getElementById('search-problem').value;
+
+            if (!problem.trim()) {
+                alert('Descrivi il problema da risolvere');
+                return;
+            }
+
+            const container = document.getElementById('results-solutions');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+
+            try {
+                const response = await fetch(`/api/solutions/search?problem=${encodeURIComponent(problem)}`);
+                const data = await response.json();
+                renderSolutionResults(data, container);
+            } catch (e) {
+                container.innerHTML = '<p class="empty-state">Errore nella ricerca</p>';
+            }
+        }
+
+        function renderSolutionResults(data, container) {
+            let html = '';
+
+            // Past solutions
+            if (data.past_solutions && data.past_solutions.length > 0) {
+                html += `
+                    <div class="results-header">
+                        <span class="results-count">${data.past_solutions.length} soluzioni simili trovate</span>
+                    </div>
+                `;
+
+                data.past_solutions.forEach(s => {
+                    html += `
+                        <div class="result-card solution-card">
+                            <div class="result-card-header">
+                                <div class="solution-problem">${s.metadata?.problem_summary || 'Problema'}</div>
+                                <span class="match-score">${((s.similarity || 0) * 100).toFixed(0)}%</span>
+                            </div>
+                            <p class="solution-text">${(s.content || '').substring(0, 500)}...</p>
+                        </div>
+                    `;
+                });
+            } else {
+                html += `
+                    <div class="no-results">
+                        <div class="no-results-icon">💡</div>
+                        <h3>Nessuna soluzione simile trovata nel database</h3>
+                    </div>
+                `;
+            }
+
+            // AI suggestion
+            if (data.ai_suggestion) {
+                const suggestion = data.ai_suggestion;
+                html += `
+                    <div class="ai-suggestion">
+                        <h4>🤖 Suggerimento AI</h4>
+                        ${suggestion.problem_summary ? `<p><strong>Analisi:</strong> ${suggestion.problem_summary}</p>` : ''}
+                        
+                        ${suggestion.suggested_solutions ? `
+                            <h5>Soluzioni suggerite:</h5>
+                            <ul>
+                                ${suggestion.suggested_solutions.map(sol => `
+                                    <li>
+                                        <strong>${sol.solution}</strong>
+                                        <br><small>Effort: ${sol.effort || 'N/A'}</small>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        ` : ''}
+                        
+                        ${suggestion.recommended_skills ? `
+                            <p><strong>Competenze consigliate:</strong> ${suggestion.recommended_skills.join(', ')}</p>
+                        ` : ''}
+                        
+                        ${suggestion.raw_solution ? `<p>${suggestion.raw_solution}</p>` : ''}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html || '<p class="empty-state">Nessun risultato</p>';
+        }
+
+        // ============ KEYBOARD SHORTCUTS ============
+        document.querySelectorAll('input[type="text"], textarea').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    const panel = input.closest('.search-panel');
+                    if (panel) {
+                        const btn = panel.querySelector('.btn-primary');
+                        if (btn) btn.click();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

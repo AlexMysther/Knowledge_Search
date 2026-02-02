@@ -1,0 +1,27 @@
+# Flask - Web Framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Document Processing
+PyPDF2==3.0.1
+python-docx==1.1.0
+python-pptx==0.6.23
+
+# HTTP requests (per Ollama)
+requests==2.31.0
+
+# File upload handling
+Werkzeug==3.0.1
+
+# Vector Database (per ricerca semantica)
+chromadb==0.4.22
+
+# Graph Database (per relazioni)
+networkx==3.2.1
+
+# Embeddings e NLP
+sentence-transformers==2.2.2
+
+# Utilities
+numpy==1.26.2
+uuid6==2024.1.12

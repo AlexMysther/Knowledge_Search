@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profilo Dipendente - Talent Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-title {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .profile-meta {
+                justify-content: center;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .profile-section {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-section h3 {
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .skill-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--background);
+            border-radius: var(--radius);
+        }
+
+        .skill-name {
+            font-weight: 500;
+        }
+
+        .skill-level {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .level-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .level-badge.esperto {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .level-badge.avanzato {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .level-badge.intermedio {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .level-badge.base {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .years-badge {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .documents-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--background);
+            border-radius: var(--radius);
+        }
+
+        .document-icon {
+            font-size: 1.5rem;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .document-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .connections-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .connection-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--background);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .connection-item:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .add-skill-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .add-skill-form input,
+        .add-skill-form select {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+        }
+
+        .add-skill-form input {
+            flex: 1;
+        }
+
+        .empty-section {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🧠 Talent System</h1>
+            <span class="subtitle">Valorizzazione del Capitale Umano</span>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/search">Ricerca</a>
+            <a href="/documents">Documenti</a>
+        </div>
+        <div class="nav-status">
+            <span id="ollama-status" class="status-badge offline">AI: Offline</span>
+        </div>
+    </nav>
+
+    <main class="container profile-container">
+        <a href="/" class="back-link">← Torna alla Dashboard</a>
+
+        <!-- Profile Header -->
+        <div class="profile-header" id="profile-header">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="profile-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Skills Section -->
+                <section class="profile-section">
+                    <h3>🎯 Competenze</h3>
+                    <div id="skills-list" class="skills-list">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                    
+                    <!-- Add Skill Form -->
+                    <form class="add-skill-form" id="add-skill-form">
+                        <input type="text" id="new-skill-name" placeholder="Nuova competenza..." required>
+                        <select id="new-skill-level">
+                            <option value="base">Base</option>
+                            <option value="intermedio" selected>Intermedio</option>
+                            <option value="avanzato">Avanzato</option>
+                            <option value="esperto">Esperto</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">+ Aggiungi</button>
+                    </form>
+                </section>
+
+                <!-- Documents Section -->
+                <section class="profile-section">
+                    <h3>📄 Documenti</h3>
+                    <div id="documents-list" class="documents-list">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Connections Section -->
+                <section class="profile-section">
+                    <h3>🤝 Connessioni</h3>
+                    <div id="connections-list" class="connections-list">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </section>
+
+                <!-- Similar Employees Section -->
+                <section class="profile-section">
+                    <h3>👥 Profili Simili</h3>
+                    <p class="hint">Dipendenti con competenze simili</p>
+                    <div id="similar-list" class="connections-list">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Talent Management System - Valorizzazione del Capitale Umano e della Conoscenza Interna</p>
+    </footer>
+
+    <script>
+        // Get employee ID from URL
+        const pathParts = window.location.pathname.split('/');
+        const employeeId = pathParts[pathParts.length - 1];
+
+        // ============ LOAD PROFILE ============
+        async function loadProfile() {
+            try {
+                const response = await fetch(`/api/employees/${employeeId}`);
+                if (!response.ok) throw new Error('Employee not found');
+                
+                const data = await response.json();
+                renderProfileHeader(data.employee);
+                renderSkills(data.skills);
+                renderRelations(data.relations);
+                
+                // Load similar employees based on skills
+                if (data.skills && data.skills.length > 0) {
+                    loadSimilarEmployees(data.skills);
+                }
+            } catch (error) {
+                document.getElementById('profile-header').innerHTML = `
+                    <div class="empty-section">
+                        <h2>Dipendente non trovato</h2>
+                        <p>ID: ${employeeId}</p>
+                        <a href="/" class="btn btn-primary">Torna alla Dashboard</a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderProfileHeader(employee) {
+            const initials = (employee.name || 'NN')
+                .split(' ')
+                .map(n => n[0])
+                .join('')
+                .toUpperCase()
+                .substring(0, 2);
+
+            document.getElementById('profile-header').innerHTML = `
+                <div class="profile-avatar">${initials}</div>
+                <div class="profile-info">
+                    <h1 class="profile-name">${employee.name || 'N/A'}</h1>
+                    <div class="profile-title">${employee.job_title || 'Ruolo non specificato'}</div>
+                    <div class="profile-meta">
+                        ${employee.email ? `<span class="meta-item">📧 ${employee.email}</span>` : ''}
+                        ${employee.department ? `<span class="meta-item">🏢 ${employee.department}</span>` : ''}
+                        ${employee.location ? `<span class="meta-item">📍 ${employee.location}</span>` : ''}
+                        ${employee.country ? `<span class="meta-item">🌍 ${employee.country}</span>` : ''}
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-secondary" onclick="uploadDocument()">📤 Carica Documento</button>
+                        <button class="btn btn-danger" onclick="deleteEmployee()">🗑️ Elimina</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSkills(skills) {
+            const container = document.getElementById('skills-list');
+            
+            if (!skills || skills.length === 0) {
+                container.innerHTML = '<p class="empty-section">Nessuna competenza registrata</p>';
+                return;
+            }
+
+            container.innerHTML = skills.map(s => `
+                <div class="skill-item">
+                    <span class="skill-name">${s.skill?.name || 'N/A'}</span>
+                    <div class="skill-level">
+                        ${s.years ? `<span class="years-badge">${s.years} anni</span>` : ''}
+                        <span class="level-badge ${s.proficiency || 'base'}">${s.proficiency || 'N/A'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderRelations(relations) {
+            const connectionsContainer = document.getElementById('connections-list');
+            const documentsContainer = document.getElementById('documents-list');
+
+            // Filter relations by type
+            const connections = relations.filter(r => 
+                r.relation === 'KNOWS' || r.relation === 'MENTORS'
+            );
+            const documents = relations.filter(r => r.relation === 'AUTHORED');
+
+            // Render connections
+            if (connections.length === 0) {
+                connectionsContainer.innerHTML = '<p class="empty-section">Nessuna connessione</p>';
+            } else {
+                connectionsContainer.innerHTML = connections.map(c => {
+                    const target = c.target_node;
+                    return `
+                        <div class="connection-item" onclick="window.location.href='/employee/${target?.id}'">
+                            👤 ${target?.name || target?.id || 'N/A'}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render documents
+            if (documents.length === 0) {
+                documentsContainer.innerHTML = '<p class="empty-section">Nessun documento caricato</p>';
+            } else {
+                documentsContainer.innerHTML = documents.map(d => {
+                    const doc = d.target_node;
+                    const icon = getDocIcon(doc?.name || '');
+                    return `
+                        <div class="document-item">
+                            <span class="document-icon">${icon}</span>
+                            <div class="document-info">
+                                <div class="document-name">${doc?.name || 'Documento'}</div>
+                                <div class="document-meta">Caricato il ${formatDate(doc?.created_at)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function getDocIcon(filename) {
+            const ext = filename.split('.').pop()?.toLowerCase();
+            switch (ext) {
+                case 'pdf': return '📕';
+                case 'docx': case 'doc': return '📘';
+                case 'pptx': case 'ppt': return '📙';
+                case 'txt': case 'md': return '📝';
+                default: return '📄';
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            try {
+                return new Date(dateStr).toLocaleDateString('it-IT');
+            } catch {
+                return dateStr;
+            }
+        }
+
+        // ============ LOAD SIMILAR EMPLOYEES ============
+        async function loadSimilarEmployees(skills) {
+            const container = document.getElementById('similar-list');
+            
+            if (!skills || skills.length === 0) {
+                container.innerHTML = '<p class="empty-section">Nessun profilo simile</p>';
+                return;
+            }
+
+            // Search for employees with similar skills
+            const skillNames = skills.map(s => s.skill?.name).filter(Boolean);
+            const query = skillNames.slice(0, 3).join(' ');
+
+            try {
+                const response = await fetch(`/api/search/employees?q=${encodeURIComponent(query)}&limit=5`);
+                const data = await response.json();
+
+                // Filter out current employee
+                const similar = data.results?.filter(r => r.id !== employeeId) || [];
+
+                if (similar.length === 0) {
+                    container.innerHTML = '<p class="empty-section">Nessun profilo simile trovato</p>';
+                    return;
+                }
+
+                container.innerHTML = similar.map(s => `
+                    <div class="connection-item" onclick="window.location.href='/employee/${s.id}'">
+                        👤 ${s.metadata?.name || s.id}
+                        <span class="years-badge">${(s.similarity * 100).toFixed(0)}% match</span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                container.innerHTML = '<p class="empty-section">Errore nel caricamento</p>';
+            }
+        }
+
+        // ============ ADD SKILL ============
+        document.getElementById('add-skill-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const skillName = document.getElementById('new-skill-name').value.trim();
+            const skillLevel = document.getElementById('new-skill-level').value;
+
+            if (!skillName) return;
+
+            try {
+                // First create the skill
+                const skillResponse = await fetch('/api/skills', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: skillName })
+                });
+                const skillData = await skillResponse.json();
+
+                // Then assign to employee
+                await fetch(`/api/employees/${employeeId}/skills`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        skill_id: skillData.skill_id,
+                        proficiency: skillLevel
+                    })
+                });
+
+                // Reload profile
+                document.getElementById('new-skill-name').value = '';
+                loadProfile();
+            } catch (error) {
+                alert(`Errore: ${error.message}`);
+            }
+        });
+
+        // ============ ACTIONS ============
+        function uploadDocument() {
+            // Redirect to dashboard with employee pre-selected
+            window.location.href = `/?upload=${employeeId}`;
+        }
+
+        async function deleteEmployee() {
+            if (!confirm('Sei sicuro di voler eliminare questo dipendente?')) return;
+
+            try {
+                await fetch(`/api/employees/${employeeId}`, { method: 'DELETE' });
+                alert('Dipendente eliminato');
+                window.location.href = '/';
+            } catch (error) {
+                alert(`Errore: ${error.message}`);
+            }
+        }
+
+        // ============ STATUS CHECK ============
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                const badge = document.getElementById('ollama-status');
+                if (data.ollama_available) {
+                    badge.textContent = 'AI: Online';
+                    badge.className = 'status-badge online';
+                } else {
+                    badge.textContent = 'AI: Offline';
+                    badge.className = 'status-badge offline';
+                }
+            } catch (e) {
+                console.error('Status check failed:', e);
+            }
+        }
+
+        // ============ INIT ============
+        checkStatus();
+        loadProfile();
+        setInterval(checkStatus, 30000);
+    </script>
+</body>
+</html>

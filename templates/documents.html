@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documenti Analizzati - Talent Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .documents-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .document-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .document-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .document-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .document-icon {
+            font-size: 2.5rem;
+        }
+
+        .document-title {
+            flex: 1;
+        }
+
+        .document-title h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .document-title .meta {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        .document-body {
+            padding: 1.25rem;
+        }
+
+        .extraction-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .extraction-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .extraction-section h4 {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .skills-extracted {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .skill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem 0.75rem;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .skill-badge .level {
+            font-size: 0.7rem;
+            opacity: 0.8;
+        }
+
+        .text-preview {
+            background: var(--background);
+            border-radius: var(--radius);
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            max-height: 150px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+
+        .text-toggle {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .text-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .text-full {
+            max-height: none;
+        }
+
+        .document-footer {
+            padding: 1rem 1.25rem;
+            background: var(--background);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chunks-info {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .no-documents {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+
+        .no-documents-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .no-documents h2 {
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 1rem 1.5rem;
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-item .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-item .label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🧠 Talent System</h1>
+            <span class="subtitle">Valorizzazione del Capitale Umano</span>
+        </div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/search">Ricerca</a>
+            <a href="/documents" class="active">Documenti</a>
+        </div>
+        <div class="nav-status">
+            <span id="ollama-status" class="status-badge offline">AI: Offline</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1 style="margin-bottom: 0.5rem;">📄 Documenti Analizzati</h1>
+        <p class="hint" style="margin-bottom: 1.5rem;">
+            Visualizza tutti i documenti caricati e i dati estratti automaticamente dall'AI
+        </p>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="number" id="total-docs">0</span>
+                <span class="label">Documenti</span>
+            </div>
+            <div class="stat-item">
+                <span class="number" id="total-skills">0</span>
+                <span class="label">Competenze estratte</span>
+            </div>
+            <div class="stat-item">
+                <span class="number" id="total-chunks">0</span>
+                <span class="label">Chunks indicizzati</span>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-bar">
+            <input type="text" id="filter-input" placeholder="🔍 Filtra per nome file o dipendente...">
+        </div>
+
+        <!-- Documents List -->
+        <div id="documents-container" class="documents-grid">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Talent Management System - Valorizzazione del Capitale Umano e della Conoscenza Interna</p>
+    </footer>
+
+    <script>
+        let allDocuments = [];
+
+        // ============ LOAD DOCUMENTS ============
+        async function loadDocuments() {
+            const container = document.getElementById('documents-container');
+            
+            try {
+                const response = await fetch('/api/documents');
+                const data = await response.json();
+                
+                allDocuments = data.documents || [];
+                
+                updateStats(allDocuments);
+                renderDocuments(allDocuments);
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="no-documents">
+                        <div class="no-documents-icon">❌</div>
+                        <h2>Errore nel caricamento</h2>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function updateStats(documents) {
+            document.getElementById('total-docs').textContent = documents.length;
+            
+            let totalChunks = 0;
+            documents.forEach(doc => {
+                totalChunks += doc.total_chunks || 0;
+            });
+            document.getElementById('total-chunks').textContent = totalChunks;
+            
+            // Skills count would need additional API call, for now show docs count
+            document.getElementById('total-skills').textContent = '-';
+        }
+
+        function renderDocuments(documents) {
+            const container = document.getElementById('documents-container');
+            
+            if (documents.length === 0) {
+                container.innerHTML = `
+                    <div class="no-documents">
+                        <div class="no-documents-icon">📭</div>
+                        <h2>Nessun documento caricato</h2>
+                        <p>Carica un CV o una certificazione dalla <a href="/">Dashboard</a> per iniziare</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = documents.map((doc, index) => `
+                <div class="document-card" data-id="${doc.id}">
+                    <div class="document-header">
+                        <span class="document-icon">${getFileIcon(doc.filename)}</span>
+                        <div class="document-title">
+                            <h3>${doc.filename}</h3>
+                            <div class="meta">
+                                👤 ${doc.employee_name || 'N/A'} · 
+                                📅 ${formatDate(doc.indexed_at)}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="document-body">
+                        <div class="extraction-section">
+                            <h4>📝 Testo Estratto</h4>
+                            <div class="text-preview" id="text-${index}">
+                                ${escapeHtml(doc.text_preview || 'Nessun testo estratto')}
+                            </div>
+                            ${doc.full_text && doc.full_text.length > 500 ? `
+                                <button class="text-toggle" onclick="toggleText(${index}, this)" data-full="${encodeURIComponent(doc.full_text)}">
+                                    ▼ Mostra tutto
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="document-footer">
+                        <span class="chunks-info">
+                            📦 ${doc.total_chunks || 1} chunk${(doc.total_chunks || 1) > 1 ? 's' : ''} indicizzati
+                        </span>
+                        <a href="/employee/${doc.employee_id}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                            👤 Vedi Profilo
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getFileIcon(filename) {
+            const ext = (filename || '').split('.').pop().toLowerCase();
+            switch (ext) {
+                case 'pdf': return '📕';
+                case 'docx': case 'doc': return '📘';
+                case 'pptx': case 'ppt': return '📙';
+                case 'txt': case 'md': return '📝';
+                default: return '📄';
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            try {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('it-IT') + ' ' + date.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return dateStr;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function toggleText(index, button) {
+            const textEl = document.getElementById(`text-${index}`);
+            const isExpanded = textEl.classList.contains('text-full');
+            
+            if (isExpanded) {
+                textEl.classList.remove('text-full');
+                textEl.textContent = decodeURIComponent(button.dataset.full).substring(0, 500) + '...';
+                button.innerHTML = '▼ Mostra tutto';
+            } else {
+                textEl.classList.add('text-full');
+                textEl.textContent = decodeURIComponent(button.dataset.full);
+                button.innerHTML = '▲ Mostra meno';
+            }
+        }
+
+        // ============ FILTER ============
+        document.getElementById('filter-input').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allDocuments.filter(doc => 
+                (doc.filename || '').toLowerCase().includes(query) ||
+                (doc.employee_name || '').toLowerCase().includes(query)
+            );
+            renderDocuments(filtered);
+        });
+
+        // ============ STATUS CHECK ============
+        async function checkStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                const badge = document.getElementById('ollama-status');
+                if (data.ollama_available) {
+                    badge.textContent = 'AI: Online';
+                    badge.className = 'status-badge online';
+                } else {
+                    badge.textContent = 'AI: Offline';
+                    badge.className = 'status-badge offline';
+                }
+
+                // Update skills count from status
+                if (data.graph_store) {
+                    document.getElementById('total-skills').textContent = data.graph_store.skills || 0;
+                }
+            } catch (e) {
+                console.error('Status check failed:', e);
+            }
+        }
+
+        // ============ INIT ============
+        checkStatus();
+        loadDocuments();
+        setInterval(checkStatus, 30000);
+    </script>
+</body>
+</html>
